@@ -6,4 +6,4 @@ pmdd_pubmed/target/
 .env
 ./*.wal
 .vscode/*
-./data/*
+pmdd_pubmed/data/*

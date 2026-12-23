@@ -18,6 +18,24 @@ The pipeline is updated weekly using GitHub Actions. The final report can be fou
 
 The pipeline is built using open source tools, mainly dbt (v2) and DuckDB. The objective is to make this accessible to anyone interested in learning more about the scientific developments in PMDD, as well as any academic lab who whiches to establish a PubMed local pipeline for their specific area of research. 
 
+### Pipeline steps: 
+
+1. Download data
+  ```
+  bash pmdd_pubmed/ingestion/pmdd_entrez.sh
+  ```
+1. Convert the downloaded file from XML to csv
+  ```
+  python3 pmdd_pubmed/ingestion/parse_xml_entrez.py  
+  ```
+1. Load csv file as dbt seed
+  ```
+  dbt seed
+  ```
+1. Run dbt pipeline
+  ```
+  dbt build
+  ```
 
 
 To navigate database locally in browser:
