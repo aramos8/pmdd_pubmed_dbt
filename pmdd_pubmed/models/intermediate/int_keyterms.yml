@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: int_keyterms
+    description: >
+      Intermediate table holding a list of clean keyterms in each publication. Keyterms are derived from MeSH terms and keywords reported in PubMed.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - pubmed_id
+              - keyterm
+              - keyterm_category
+    columns:
+      - name: pubmed_id
+        description: PubMed identifier (PMID) for the publication.
+        data_tests:
+          - not_null
+      - name: keyterm
+        description: The clean names for all keywords and MeSH terms reported in a publication.
+        data_tests:
+          - not_null
+      - name: keyterm_category
+        description: The inferred category of the keyterm (i.e. Symptoms, Drug Therapy, or Other).
+        data_tests:
+          - not_null

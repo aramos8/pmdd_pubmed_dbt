@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: dim_publications
+    description: >
+      Final publication dimension table at the pubmed_id grain, combining core PubMed
+      bibliographic metadata with nested arrays of structs for author details and
+      categorized keyterms.
+    columns:
+      - name: pubmed_id
+        description: Unique PubMed identifier (PMID) for the publication.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: pmc_id
+        description: PubMed Central identifier (PMCID), if available.
+
+      - name: doi
+        description: Digital Object Identifier (DOI) for the publication.
+
+      - name: pubdate
+        description: >
+          Standardized publication date (YYYY-MM-DD). Month-only and year-only
+          publication dates are imputed to the 1st of the month or year.
+
+      - name: sub_date
+        description: Date the manuscript was received/submitted to the journal, if recorded.
+
+      - name: accepted_date
+        description: Date the manuscript was accepted for publication, if recorded.
+
+      - name: title
+        description: Full title of the publication.
+        data_tests:
+          - not_null
+
+      - name: abstract
+        description: Full consolidated text of the publication abstract, including section labels where available.
+
+      - name: pub_type
+        description: Array of publication types (VARCHAR[]), such as Journal Article, Review, or Clinical Trial.
+
+      - name: major_mesh
+        description: Array of primary/major Medical Subject Headings (MeSH) terms (VARCHAR[]).
+
+      - name: keyterms
+        description: >
+          Ordered array of structs (STRUCT[]) representing deduplicated, standardized keyterms
+          (derived from keywords, MeSH terms, and chemicals). Each struct contains keyterm and
+          keyterm_category.
+        data_tests:
+          - not_null
+
+      - name: author_details
+        description: >
+          Ordered array of structs (STRUCT[]) representing each co-author in publication order.
+          Each struct contains author_index, author_name, author_id, raw_affiliation_name, and
+          clean_affiliation_name.
+        data_tests:
+          - not_null
+
+      - name: all_references
+        description: >
+          Deduplicated array of all cited reference identifiers (VARCHAR[]) consolidated across
+          DOI, PubMed ID, and PMCID reference fields.
+        data_tests:
+          - not_null
