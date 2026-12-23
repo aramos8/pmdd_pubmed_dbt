@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: stg_pmdd_entrez
+    description: >
+      Cleaned staging table of PubMed Entrez XML publications, with standardized
+      publication dates and multi-value metadata parsed into DuckDB VARCHAR[] arrays.
+    columns:
+      - name: pubmed_id
+        description: Unique PubMed identifier (PMID) for the publication.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: pmc_id
+        description: PubMed Central identifier (PMCID), if available.
+
+      - name: doi
+        description: Digital Object Identifier (DOI) for the publication.
+        data_tests: 
+          - unique
+
+      - name: pubdate
+        description: >
+          Standardized publication date (YYYY-MM-DD). Month-only and year-only
+          dates are imputed to the 1st of the month/year.
+
+      - name: accepted_date
+        description: Date the manuscript was accepted for publication, if recorded.
+
+      - name: title
+        description: Full title of the publication.
+        data_tests:
+          - not_null
+
+      - name: abstract
+        description: Full text of the publication abstract.
+
+      - name: pub_type
+        description: List of publication types (VARCHAR[]), e.g., Journal Article, Review.
+
+      - name: major_mesh
+        description: List of major Medical Subject Headings (MeSH) terms (VARCHAR[]).
+
+      - name: mesh_terms
+        description: List of all assigned MeSH terms (VARCHAR[]).
+
+      - name: keywords
+        description: List of author-supplied keywords (VARCHAR[]).
+
+      - name: chemicals
+        description: List of chemical substances or drugs indexed for the publication (VARCHAR[]).
+
+      - name: authors
+        description: List of publication authors (VARCHAR[]).
+
+      - name: author_affiliations
+        description: List of institutional affiliations corresponding to the authors (VARCHAR[]).
+
+      - name: doi_references
+        description: List of cited DOIs referenced by the publication (VARCHAR[]).
+
+      - name: pubmed_references
+        description: List of cited PubMed IDs referenced by the publication (VARCHAR[]).
+
+      - name: pmc_references
+        description: List of cited PubMed Central IDs referenced by the publication (VARCHAR[]).

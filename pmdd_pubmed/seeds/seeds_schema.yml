@@ -1,0 +1,26 @@
+version: 2
+
+seeds:
+  - name: raw_entrez_clean
+    description: Raw PubMed Entrez records parsed from XML via Python.
+    config:
+      column_types:
+        pubmed_id: BIGINT
+        pmc_id: VARCHAR
+        doi: VARCHAR
+        pub_type: VARCHAR
+        sub_date: VARCHAR
+        accepted_date: VARCHAR
+        pubdate: VARCHAR
+        major_mesh: VARCHAR
+        mesh_terms: VARCHAR
+        keywords: VARCHAR
+        chemicals: VARCHAR
+        title: VARCHAR
+        abstract: VARCHAR
+        authors: VARCHAR
+        author_ids: VARCHAR
+        author_affiliations: VARCHAR
+        doi_references: VARCHAR
+        pubmed_references: VARCHAR
+        pmc_references: VARCHAR

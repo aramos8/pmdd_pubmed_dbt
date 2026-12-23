@@ -1,0 +1,24 @@
+name: pmdd_pubmed
+
+profile: pmdd_pubmed
+
+seed-paths: ["seeds"]
+model-paths: ["models"]
+macro-paths: ["macros"]
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+seeds:
+  # Builds seeds into '<your_schema_name>_raw'
+  pmdd_pubmed:
+    +schema: raw
+
+models:
+  pmdd_pubmed:
+    +static_analysis: strict
+    staging:
+      +materialized: table
+      +schema: staging
+    marts:
+      +materialized: table

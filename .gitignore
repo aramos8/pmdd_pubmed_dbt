@@ -1,0 +1,8 @@
+pmdd_pubmed/dbt_packages/
+pmdd_pubmed/dbt_internal_packages/
+logs/*
+pmdd_pubmed/logs/*
+pmdd_pubmed/target/
+.env
+./*.wal
+.vscode/*
