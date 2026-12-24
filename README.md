@@ -25,7 +25,7 @@ parse_xml_entrez.py ──► raw_entrez_clean (dbt seed)
                         └──► [SetFit ML Inference] ──────┤
                                    │                     │
                                    ▼                     │
-                          raw_work_categories ───────────┘
+                          infer_publication_categories ──┘
 ```
 
 ## Project Structure
