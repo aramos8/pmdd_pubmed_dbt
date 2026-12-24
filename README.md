@@ -76,7 +76,7 @@ make ui
 
 ## Publication Classification Model
 
-To categorize publications by research focus, this pipeline uses a fine-tuned **[SetFit](https://huggingface.co)** classifier built on top of **[`pritamdeka/S-PubMedBert-MS-MARCO`](https://huggingface.co)**.
+To categorize publications by research focus, this pipeline uses a fine-tuned **[SetFit](https://huggingface.co/docs/setfit/index)** classifier built on top of **[`pritamdeka/S-PubMedBert-MS-MARCO`](https://huggingface.co/pritamdeka/S-PubMedBert-MS-MARCO)**.
 
 * **Base Model (`S-PubMedBert-MS-MARCO`):** A domain-specific biomedical sentence transformer initialized from Microsoft's **PubMedBERT** (pre-trained from scratch on PubMed abstracts and full-text articles) and fine-tuned on the **MS MARCO** passage-ranking dataset to generate high-quality semantic embeddings for scientific text.
 * **Fine-Tuning Approach (SetFit):** Using a curated, manually labeled seed dataset (`seeds/labeled_publications.csv`), the model is fine-tuned via contrastive learning on concatenated publication metadata (`Title`, `Major MeSH`, `Keywords`, `MeSH Terms`, `Chemicals`, and `Abstract`) paired with a multi-class logistic regression classification head.
