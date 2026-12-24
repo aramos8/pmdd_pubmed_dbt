@@ -3,7 +3,9 @@ pmdd_pubmed/dbt_internal_packages/
 logs/*
 pmdd_pubmed/logs/*
 pmdd_pubmed/target/
-.env
+.venv/
 ./*.wal
 .vscode/*
 pmdd_pubmed/data/*
+**/checkpoints/
+pmdd_pubmed/ml_artifacts/*

@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: ml_inferences
+    schema: ml_inferences
+    tables:
+      - name: infer_publication_categories
+        description: "ML predictions generated offline by SetFit biomedical classifier"
+        columns:
+          - name: pubmed_id
+            tests:
+              - unique
+              - not_null
