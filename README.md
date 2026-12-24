@@ -28,6 +28,52 @@ parse_xml_entrez.py ──► raw_entrez_clean (dbt seed)
                           raw_work_categories ───────────┘
 ```
 
+## Project Structure
+
+```text
+|-- logs
+  |  |-- dbt.log
+  |  |-- query_log.sql
+  |-- Makefile
+  |-- pmdd_pubmed
+  |  |-- data
+  |  |  |-- pmdd_entrez.xml
+  |  |  |-- pmdd_pubmed.duckdb
+  |  |  |-- pmdd_pubmed.duckdb.wal
+  |  |-- dbt_project.yml
+  |  |-- ingestion
+  |  |  |-- parse_xml_entrez.py
+  |  |  |-- pmdd_entrez.sh
+  |  |-- macros
+  |  |  |-- generate_schema_name.sql
+  |  |-- ml_artifacts
+  |  |-- models
+  |  |  |-- intermediate
+  |  |  |  |-- int_author_details.sql
+  |  |  |  |-- int_author_details.yml
+  |  |  |  |-- int_keyterms.sql
+  |  |  |  |-- int_keyterms.yml
+  |  |  |-- marts
+  |  |  |  |-- dim_publications.sql
+  |  |  |  |-- dim_publications.yml
+  |  |  |-- sources.yml
+  |  |  |-- staging
+  |  |  |  |-- stg_pmdd_entrez.sql
+  |  |  |  |-- stg_pmdd_entrez.yml
+  |  |-- package-lock.yml
+  |  |-- packages.yml
+  |  |-- scripts
+  |  |  |-- int_work_categories.py
+  |  |  |-- ml
+  |  |  |  |-- inference
+  |  |  |  |-- training
+  |  |-- seeds
+  |  |  |-- labeled_publications.csv
+  |  |  |-- raw_entrez_clean.csv
+  |  |  |-- seeds_schema.yml
+  |-- README.md
+  |-- requirements.txt
+  ```
 
 ---
 
