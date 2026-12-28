@@ -19,7 +19,7 @@ env:
 
 jobs:
   build-and-deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -48,10 +48,6 @@ jobs:
           sudo apt-get install -y ncbi-entrez-direct
 
             # Add this step right before `make run`
-
-      - name: Configure curl for NCBI
-        run: |
-          printf "http1.1\nretry = 5\nretry-delay = 2\nretry-all-errors\n" > ~/.curlrc
 
       - run: make run
 
