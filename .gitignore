@@ -5,7 +5,7 @@ pmdd_pubmed/logs/*
 pmdd_pubmed/target/
 .venv/
 ./*.wal
-.vscode/*
 pmdd_pubmed/data/*
 **/checkpoints/
 pmdd_pubmed/ml_artifacts/*
+.dbtignore

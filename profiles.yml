@@ -1,0 +1,15 @@
+pmdd_pubmed:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ./data/pmdd_pubmed.duckdb
+      schema: main
+      threads: 4
+    
+    target: prod
+    outputs:
+      prod:
+        type: duckdb
+        path: data/pmdd_pubmed.duckdb
+        threads: 4
