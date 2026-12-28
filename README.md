@@ -113,6 +113,11 @@ Model weights (`ml_artifacts/`) are excluded from Git. To generate or retrain th
 make train
 ```
 
+To compress the model to host in Github Releases:
+```
+tar -czf setfit-model.tar.gz -C pmdd_pubmed/ml_artifacts/pubmed_work_classifier .
+```
+
 ### 4. Explore Locally in DuckDB UI
 ```bash
 make ui
@@ -149,3 +154,9 @@ epidemiology__lived_experience       1.00      0.80      0.89        10
                      macro avg       0.66      0.68      0.63        35
                   weighted avg       0.79      0.74      0.74        35
 ```
+
+## Upcoming work
+
+- [] Re-train classifier model to improve fit
+- [] Update report (instead of dynamic dashboard write it report style to fit static nature) 
+
