@@ -157,6 +157,5 @@ epidemiology__lived_experience       1.00      0.80      0.89        10
 
 ## Upcoming work
 
-- [] Re-train classifier model to improve fit
-- [] Update report (instead of dynamic dashboard write it report style to fit static nature) 
+- [] Re-train classifier model to improve fit 
 
