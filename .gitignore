@@ -6,6 +6,8 @@ pmdd_pubmed/target/
 .venv/
 ./*.wal
 pmdd_pubmed/data/*
+!pmdd_pubmed/data/.gitkeep
 **/checkpoints/
 pmdd_pubmed/ml_artifacts/*
 .dbtignore
+*.tar.gz

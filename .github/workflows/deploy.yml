@@ -1,0 +1,61 @@
+name: Run PMDD Pipeline & Deploy Dashboard
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Runs every Monday at 08:00 UTC (03:00 AM EST)
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+env:
+  DBT_PROFILES_DIR: ${{ github.workspace }}
+  DO_NOT_TRACK: "1"
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: astral-sh/setup-uv@v5
+
+      - run: make setup
+
+      - run: |
+          curl -fsSL https://getdbt.com | sh -s -- --update
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      # Download and extract compressed ML classifier release into pmdd_pubmed/ml_artifacts/pubmed_work_classifier
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p pmdd_pubmed/ml_artifacts/pubmed_work_classifier
+          gh release download model-v1.0.0 --pattern "*.tar.gz" --dir /tmp
+          tar -xzf /tmp/*.tar.gz -C pmdd_pubmed/ml_artifacts/pubmed_work_classifier
+
+      - run: make run
+
+      - working-directory: pmdd_pubmed
+        run: |
+          mkdir -p ${{ github.workspace }}/dist
+          dct render charts/pmdd_overview.yml --format html --output ${{ github.workspace }}/dist/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

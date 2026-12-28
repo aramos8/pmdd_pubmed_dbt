@@ -1,5 +1,0 @@
-renders/
-.venv/
-__pycache__/
-*.duckdb
-dbt_internal_packages/
