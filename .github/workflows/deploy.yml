@@ -47,6 +47,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ncbi-entrez-direct
 
+            # Add this step right before `make run`
+
+      - name: Configure curl for NCBI
+        run: |
+          printf "http1.1\nretry = 5\nretry-delay = 2\nretry-all-errors\n" > ~/.curlrc
+
       - run: make run
 
       - working-directory: pmdd_pubmed
