@@ -1,5 +1,5 @@
 title: "PMDD Scientific Literature Explorer"
-notes: "Automated PubMed tracking of PMDD literature"
+notes: "Automated PubMed tracking & SetFit research categorization"
 source: pmdd_pubmed
 extends: paper
 style:
@@ -11,7 +11,6 @@ style:
         palette: category-6-tonal-purple
         single_series_palette: category-6-tonal-purple
 
-
 variables:
   parent_category:
     column: main.dim_publications.work_parent_category
@@ -21,13 +20,6 @@ variables:
     column: main.dim_publications.work_sub_category
     label: "Research Sub-Category"
     visible: false
-  selected_keyterm_category:
-    input: select
-    label: "Keyterm Category"
-    visible: false
-    options:
-      query: keyterm_category_options
-      column: keyterm_category
 
 queries:
   publications_by_year: |
@@ -43,31 +35,73 @@ queries:
     GROUP BY 1, 2
     ORDER BY 1
 
-  keyterm_category_options: |
-    WITH k_unnest AS (
-      SELECT unnest(keyterms, recursive := true)
-      FROM {{ ref('dim_publications') }}
-    )
-    SELECT DISTINCT keyterm_category
-    FROM k_unnest
-    WHERE keyterm_category IS NOT NULL
-    ORDER BY keyterm_category
-
-  publications_by_keyterm: |
+  keyterms_drug_therapy: |
     with k_unnest as (
       select
         pubmed_id,
         unnest(keyterms, recursive := true)
       from {{ ref('dim_publications') }}
+      where is_relevant_publication = true
     )
     select
       keyterm,
-      count(distinct pubmed_id) AS publication_count
+      count(distinct pubmed_id) as publication_count
     from k_unnest
-    where {{ filter('keyterm_category', selected_keyterm_category) }}
-    GROUP BY all
-    ORDER BY publication_count DESC
-    LIMIT 25
+    where keyterm_category = 'Drug Therapy'
+    group by all
+    order by publication_count desc
+    limit 20
+
+  keyterms_non_drug_therapy: |
+    with k_unnest as (
+      select
+        pubmed_id,
+        unnest(keyterms, recursive := true)
+      from {{ ref('dim_publications') }}
+      where is_relevant_publication = true
+    )
+    select
+      keyterm,
+      count(distinct pubmed_id) as publication_count
+    from k_unnest
+    where keyterm_category = 'Non-Drug Therapy'
+    group by all
+    order by publication_count desc
+    limit 20
+
+  keyterms_symptoms: |
+    with k_unnest as (
+      select
+        pubmed_id,
+        unnest(keyterms, recursive := true)
+      from {{ ref('dim_publications') }}
+      where is_relevant_publication = true
+    )
+    select
+      keyterm,
+      count(distinct pubmed_id) as publication_count
+    from k_unnest
+    where keyterm_category = 'Symptoms'
+    group by all
+    order by publication_count desc
+    limit 20
+
+  keyterms_other: |
+    with k_unnest as (
+      select
+        pubmed_id,
+        unnest(keyterms, recursive := true)
+      from {{ ref('dim_publications') }}
+      where is_relevant_publication = true
+    )
+    select
+      keyterm,
+      count(distinct pubmed_id) as publication_count
+    from k_unnest
+    where keyterm_category = 'Other'
+    group by all
+    order by publication_count desc
+    limit 20
 
   publications_table: |
     select
@@ -77,8 +111,8 @@ queries:
       p.abstract
     from {{ ref('dim_publications') }} as p
     where p.is_relevant_publication = true
-      and {{ filter('p.work_parent_category', parent_category) }}
-      and {{ filter('p.work_sub_category', sub_category) }}
+    --  and {{ filter('p.work_parent_category', parent_category) }}
+    --  and {{ filter('p.work_sub_category', sub_category) }}
     order by p.pubdate DESC
 
 charts:
@@ -95,21 +129,57 @@ charts:
       stack: zero
       orientation: vertical
 
-  top_keyterms:
-    title: "Top Keyterms by Publication Count"
-    subtitle: "Most frequent MeSH and study keyterms across indexed literature"
+  top_keyterms_drug_therapy:
+    title: "Drug Therapy"
     type: bar
-    query: publications_by_keyterm
+    query: keyterms_drug_therapy
     x: keyterm
     y: publication_count
-    height: 520
+    height: 380
     sort:
       by: publication_count
       order: desc
     style:
       orientation: horizontal
-      key:
-        type: direct
+
+  top_keyterms_non_drug_therapy:
+    title: "Non-Drug Therapy"
+    type: bar
+    query: keyterms_non_drug_therapy
+    x: keyterm
+    y: publication_count
+    height: 380
+    sort:
+      by: publication_count
+      order: desc
+    style:
+      orientation: horizontal
+
+  top_keyterms_symptoms:
+    title: "Symptoms"
+    type: bar
+    query: keyterms_symptoms
+    x: keyterm
+    y: publication_count
+    height: 380
+    sort:
+      by: publication_count
+      order: desc
+    style:
+      orientation: horizontal
+
+  top_keyterms_other:
+    title: "Other"
+    type: bar
+    query: keyterms_other
+    x: keyterm
+    y: publication_count
+    height: 380
+    sort:
+      by: publication_count
+      order: desc
+    style:
+      orientation: horizontal
 
   papers_table:
     title: "Indexed PMDD Publications"
@@ -117,49 +187,58 @@ charts:
     query: publications_table
     style:
       max_lines: 3
+      font:
+        size: 11
       columns:
         pubmed_id:
           label: "PubMed ID"
-          width: 90
+          width: 95
           link:
             url: "https://pubmed.ncbi.nlm.nih.gov/{{ pubmed_id }}/"
             open: new_tab
         title:
           label: "Title"
-          width: 280
-          font:
-            size: 10 
+          width: 260
         pub_year:
           label: "Year"
-          width: 90
-          font:
-            size: 8 
         abstract:
           label: "Abstract"
-          width: 300
-          font:
-            size: 8 
-
 
 rows:
   # 1. Top introductory Markdown section
   - text: |
       ### Overview
-      This explorer tracks peer-reviewed **Premenstrual Dysphoric Disorder (PMDD)** literature indexed from PubMed and automatically categorized using a fine-tuned SetFit classification pipeline. The goal of this dashboard is to help those affected by PMDD find scientific literature discussing symptoms and potential treatment options so that they can discuss these resources with their health care providers.
-      Use the filters above each chart to slice publication trends by research domain or inspect the top terms within a specific keyterm category.
-    
+      This explorer tracks peer-reviewed **Premenstrual Dysphoric Disorder (PMDD)** literature indexed from [PubMed](https://pubmed.ncbi.nlm.nih.gov/) and automatically categorized using ML.
 
-  # 2. Side-by-side or stacked sections with local filter bars above each visual
-  - rows:
-      - width: "90%"
-        variables: [parent_category, sub_category]
+      The goal of this report is to help those affected by PMDD find scientific literature discussing symptoms and potential treatment options so that they can discuss these resources with their health care providers.
+
+  # 2. Longitudinal trend chart
+  - variables: [parent_category, sub_category]
+    rows:
+      - trend_by_category
+
+  # 3. Section subheader + 2x2 Grid of Top Keyterms by Category
+  - text: |
+      ### Top Keyterms
+      Most frequent MeSH and study keyterms across relevant PMDD publications, grouped by category.
+
+  - cols:
+      - width: "50%"
         rows:
-          - trend_by_category
-      - width: "90%"
-        variables: [selected_keyterm_category]
+          - top_keyterms_drug_therapy
+      - width: "50%"
         rows:
-          - top_keyterms
-      - width: "90%"
-        variables: [parent_category, sub_category]
+          - top_keyterms_non_drug_therapy
+
+  - cols:
+      - width: "50%"
         rows:
-          - papers_table
+          - top_keyterms_symptoms
+      - width: "50%"
+        rows:
+          - top_keyterms_other
+
+  # 4. Indexed publications table
+  - variables: [parent_category, sub_category]
+    rows:
+      - papers_table
