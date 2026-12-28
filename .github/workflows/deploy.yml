@@ -38,6 +38,7 @@ jobs:
           curl -fsSL https://getdbt.com | sh -s -- --update
           echo "$HOME/.local/bin" >> $GITHUB_PATH
 
+
       # Download and extract compressed ML classifier release into pmdd_pubmed/ml_artifacts/pubmed_work_classifier
       - env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
