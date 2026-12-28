@@ -42,6 +42,11 @@ jobs:
           gh release download model-v1.0.0 --pattern "*.tar.gz" --dir /tmp
           tar -xzf /tmp/*.tar.gz -C pmdd_pubmed/ml_artifacts/pubmed_work_classifier
 
+      - name: Install NCBI Entrez Direct CLI tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ncbi-entrez-direct
+
       - run: make run
 
       - working-directory: pmdd_pubmed
