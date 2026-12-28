@@ -1,0 +1,165 @@
+title: "PMDD Scientific Literature Explorer"
+notes: "Automated PubMed tracking of PMDD literature"
+source: pmdd_pubmed
+extends: paper
+style:
+  background: "#faf8f5"
+  accent: "#7c3aed"
+  charts:
+    color:
+      categorical:
+        palette: category-6-tonal-purple
+        single_series_palette: category-6-tonal-purple
+
+
+variables:
+  parent_category:
+    column: main.dim_publications.work_parent_category
+    label: "Parent Category"
+    visible: false
+  sub_category:
+    column: main.dim_publications.work_sub_category
+    label: "Research Sub-Category"
+    visible: false
+  selected_keyterm_category:
+    input: select
+    label: "Keyterm Category"
+    visible: false
+    options:
+      query: keyterm_category_options
+      column: keyterm_category
+
+queries:
+  publications_by_year: |
+    select
+      date_trunc('year', p.pubdate) as pub_year,
+      p.work_sub_category,
+      count(distinct p.pubmed_id) as publication_count
+    from {{ ref('dim_publications') }} as p
+    WHERE p.is_relevant_publication = true
+      AND p.pubdate IS NOT NULL
+      AND {{ filter('p.work_parent_category', parent_category) }}
+      AND {{ filter('p.work_sub_category', sub_category) }}
+    GROUP BY 1, 2
+    ORDER BY 1
+
+  keyterm_category_options: |
+    WITH k_unnest AS (
+      SELECT unnest(keyterms, recursive := true)
+      FROM {{ ref('dim_publications') }}
+    )
+    SELECT DISTINCT keyterm_category
+    FROM k_unnest
+    WHERE keyterm_category IS NOT NULL
+    ORDER BY keyterm_category
+
+  publications_by_keyterm: |
+    with k_unnest as (
+      select
+        pubmed_id,
+        unnest(keyterms, recursive := true)
+      from {{ ref('dim_publications') }}
+    )
+    select
+      keyterm,
+      count(distinct pubmed_id) AS publication_count
+    from k_unnest
+    where {{ filter('keyterm_category', selected_keyterm_category) }}
+    GROUP BY all
+    ORDER BY publication_count DESC
+    LIMIT 25
+
+  publications_table: |
+    select
+      cast(p.pubmed_id as varchar) as pubmed_id,
+      p.title,
+      year(p.pubdate) as pub_year,
+      p.abstract
+    from {{ ref('dim_publications') }} as p
+    where p.is_relevant_publication = true
+      and {{ filter('p.work_parent_category', parent_category) }}
+      and {{ filter('p.work_sub_category', sub_category) }}
+    order by p.pubdate DESC
+
+charts:
+  trend_by_category:
+    title: "Publications per Year by Research Category"
+    subtitle: "Annual volume of relevant PubMed articles classified by SetFit"
+    type: bar
+    query: publications_by_year
+    x: pub_year
+    y: publication_count
+    color: work_sub_category
+    height: 360
+    style:
+      stack: zero
+      orientation: vertical
+
+  top_keyterms:
+    title: "Top Keyterms by Publication Count"
+    subtitle: "Most frequent MeSH and study keyterms across indexed literature"
+    type: bar
+    query: publications_by_keyterm
+    x: keyterm
+    y: publication_count
+    height: 520
+    sort:
+      by: publication_count
+      order: desc
+    style:
+      orientation: horizontal
+      key:
+        type: direct
+
+  papers_table:
+    title: "Indexed PMDD Publications"
+    type: table
+    query: publications_table
+    style:
+      max_lines: 3
+      columns:
+        pubmed_id:
+          label: "PubMed ID"
+          width: 90
+          link:
+            url: "https://pubmed.ncbi.nlm.nih.gov/{{ pubmed_id }}/"
+            open: new_tab
+        title:
+          label: "Title"
+          width: 280
+          font:
+            size: 10 
+        pub_year:
+          label: "Year"
+          width: 90
+          font:
+            size: 8 
+        abstract:
+          label: "Abstract"
+          width: 300
+          font:
+            size: 8 
+
+
+rows:
+  # 1. Top introductory Markdown section
+  - text: |
+      ### Overview
+      This explorer tracks peer-reviewed **Premenstrual Dysphoric Disorder (PMDD)** literature indexed from PubMed and automatically categorized using a fine-tuned SetFit classification pipeline. The goal of this dashboard is to help those affected by PMDD find scientific literature discussing symptoms and potential treatment options so that they can discuss these resources with their health care providers.
+      Use the filters above each chart to slice publication trends by research domain or inspect the top terms within a specific keyterm category.
+    
+
+  # 2. Side-by-side or stacked sections with local filter bars above each visual
+  - rows:
+      - width: "90%"
+        variables: [parent_category, sub_category]
+        rows:
+          - trend_by_category
+      - width: "90%"
+        variables: [selected_keyterm_category]
+        rows:
+          - top_keyterms
+      - width: "90%"
+        variables: [parent_category, sub_category]
+        rows:
+          - papers_table

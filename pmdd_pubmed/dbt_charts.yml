@@ -1,0 +1,4 @@
+sources:
+  pmdd_pubmed:
+    type: duckdb
+    path: data/pmdd_pubmed.duckdb 
