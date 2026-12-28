@@ -67,8 +67,8 @@ parse_xml_entrez.py ──► raw_entrez_clean (dbt seed)
   |  |  |-- ml
   |  |  |  |-- inference
   |  |  |  |-- training
+  |  |  |  |  |-- labeled_publications.csv
   |  |-- seeds
-  |  |  |-- labeled_publications.csv
   |  |  |-- raw_entrez_clean.csv
   |  |  |-- seeds_schema.yml
   |-- README.md
@@ -108,7 +108,7 @@ This runs the four recurring pipeline stages in sequence:
 4. `make build` — Runs all intermediate models, `dim_publications`, and `schema.yml` data quality tests.
 
 ### 3. Train / Retrain the ML Model (One-Time or After Adding Labels)
-Model weights (`ml_artifacts/`) are excluded from Git. To generate or retrain the local classifier from `seeds/labeled_publications.csv`:
+Model weights (`ml_artifacts/`) are excluded from Git. To generate or retrain the local classifier from `pmdd_pubmed/scripts/ml/training/labeled_publications.csv`:
 ```bash
 make train
 ```
@@ -125,7 +125,7 @@ make ui
 To categorize publications by research focus, this pipeline uses a fine-tuned **[SetFit](https://huggingface.co/docs/setfit/index)** classifier built on top of **[`pritamdeka/S-PubMedBert-MS-MARCO`](https://huggingface.co/pritamdeka/S-PubMedBert-MS-MARCO)**.
 
 * **Base Model (`S-PubMedBert-MS-MARCO`):** A domain-specific biomedical sentence transformer initialized from Microsoft's **PubMedBERT** (pre-trained from scratch on PubMed abstracts and full-text articles) and fine-tuned on the **MS MARCO** passage-ranking dataset to generate high-quality semantic embeddings for scientific text.
-* **Fine-Tuning Approach (SetFit):** Using a curated, manually labeled seed dataset (`seeds/labeled_publications.csv`), the model is fine-tuned via contrastive learning on concatenated publication metadata (`Title`, `Major MeSH`, `Keywords`, `MeSH Terms`, `Chemicals`, and `Abstract`) paired with a multi-class logistic regression classification head.
+* **Fine-Tuning Approach (SetFit):** Using a curated, manually labeled seed dataset (`pmdd_pubmed/scripts/ml/training/labeled_publications.csv`), the model is fine-tuned via contrastive learning on concatenated publication metadata (`Title`, `Major MeSH`, `Keywords`, `MeSH Terms`, `Chemicals`, and `Abstract`) paired with a multi-class logistic regression classification head.
 * **Output Taxonomy:** Classifies each publication into one of seven canonical PMDD research sub-categories (rolled up into three parent themes: *Treatments*, *Diagnosis & Symptoms*, and *Disease Biology*) plus an `out_of_scope` filter, alongside a prediction confidence score.
 
 ### Current Model Fit & Roadmap

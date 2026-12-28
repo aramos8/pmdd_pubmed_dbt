@@ -40,4 +40,4 @@ copy (
         true_category
     from ranked
     where rn <= 30 -- Pulls ~30 per bucket (up to ~210 total)
-) to 'seeds/labeled_publications.csv' (header, delimiter ',');
+) to 'pmdd_pubmed/scripts/ml/training/labeled_publications.csv' (header, delimiter ',');
